@@ -1,51 +1,131 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <%- include('./partials/head') %>
-    <link rel="stylesheet" href="login-signup.css" />
-    <title>MeetLoop</title>
-  </head>
-  <body>
-    <main class="block-form">
-      <h2>Sign-Up</h2>
-      <form action="/user" method="post">
-        <div class="form-floating mb-3 mt-4 custom-width">
-          <input
-            type="text"
-            class="form-control"
-            id="name"
-            name="name"
-            placeholder="Your name"
-          />
-          <label for="name">Full name</label>
+<head>
+  <%- include('./partials/head') %>
+  <title>Create Account — MeetLoop</title>
+  <meta name="description" content="Join MeetLoop for free and start hosting video meetings instantly." />
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; background: var(--bg-base); }
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(108,99,255,0.12), transparent);
+      pointer-events: none;
+    }
+    .auth-wrap { position: relative; z-index: 1; width: 100%; max-width: 440px; }
+    .auth-logo { display: flex; align-items: center; gap: 10px; justify-content: center; margin-bottom: 40px; }
+    .auth-logo-icon { width: 44px; height: 44px; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; box-shadow: 0 0 24px var(--accent-glow); }
+    .auth-logo-text { font-size: 24px; font-weight: 800; background: linear-gradient(90deg, #fff, var(--accent-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .auth-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 40px; box-shadow: var(--shadow-lg); }
+    .auth-title { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+    .auth-sub { font-size: 14px; color: var(--text-secondary); margin-bottom: 32px; }
+    .auth-form { display: flex; flex-direction: column; gap: 20px; }
+    .auth-footer { margin-top: 24px; text-align: center; font-size: 13px; color: var(--text-secondary); }
+    .auth-footer a { color: var(--accent-light); font-weight: 500; transition: color var(--transition); }
+    .auth-footer a:hover { color: var(--accent); }
+    .pw-wrap { position: relative; }
+    .pw-toggle { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 16px; padding: 4px; transition: color var(--transition); }
+    .pw-toggle:hover { color: var(--text-primary); }
+    .pw-strength { margin-top: 6px; display: flex; gap: 4px; }
+    .pw-strength-bar { flex: 1; height: 3px; border-radius: 2px; background: var(--border); transition: background 0.3s; }
+    .pw-strength-bar.weak { background: var(--red); }
+    .pw-strength-bar.fair { background: var(--yellow); }
+    .pw-strength-bar.strong { background: var(--green); }
+  </style>
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-logo">
+      <div class="auth-logo-icon"><i class="ri-video-chat-line"></i></div>
+      <span class="auth-logo-text">MeetLoop</span>
+    </div>
+
+    <div class="auth-card">
+      <h1 class="auth-title">Create your account</h1>
+      <p class="auth-sub">Join thousands of teams using MeetLoop</p>
+
+      <% if (locals.error) { %>
+      <div class="ml-alert ml-alert--error">
+        <i class="ri-error-warning-line"></i>
+        <span><%= locals.error %></span>
+      </div>
+      <% } %>
+
+      <form action="/user?redirect=<%= encodeURIComponent(locals.redirect || '/home') %>" method="post" class="auth-form" id="signupForm">
+        <div class="ml-input-group">
+          <label class="ml-label" for="signupName">Full name</label>
+          <div class="ml-input-wrap">
+            <i class="ri-user-line ml-input-icon"></i>
+            <input type="text" name="name" id="signupName" class="ml-input ml-input--icon" placeholder="Your full name" required autocomplete="name" />
+          </div>
         </div>
 
-        <div class="form-floating mb-3 custom-width">
-          <input
-            type="email"
-            name="email"
-            class="form-control"
-            id="floatingInput"
-            placeholder="name@example.com"
-          />
-          <label for="floatingInput">Email address</label>
-        </div>
-        <div class="form-floating custom-width mb-5">
-          <input
-            type="password"
-            name="password"
-            class="form-control"
-            id="floatingPassword"
-            placeholder="Password"
-          />
-          <label for="floatingPassword">Password</label>
+        <div class="ml-input-group">
+          <label class="ml-label" for="signupEmail">Email address</label>
+          <div class="ml-input-wrap">
+            <i class="ri-mail-line ml-input-icon"></i>
+            <input type="email" name="email" id="signupEmail" class="ml-input ml-input--icon" placeholder="you@example.com" required autocomplete="email" />
+          </div>
         </div>
 
-        <button type="submit" class="btn btn-warning custom-button">
-          Sign - Up
+        <div class="ml-input-group">
+          <label class="ml-label" for="signupPassword">Password</label>
+          <div class="ml-input-wrap pw-wrap">
+            <i class="ri-lock-line ml-input-icon"></i>
+            <input type="password" name="password" id="signupPassword" class="ml-input ml-input--icon" placeholder="Min. 6 characters" required autocomplete="new-password" style="padding-right: 44px;" minlength="6" />
+            <button type="button" class="pw-toggle" id="pwToggle"><i class="ri-eye-off-line"></i></button>
+          </div>
+          <div class="pw-strength">
+            <div class="pw-strength-bar" id="bar1"></div>
+            <div class="pw-strength-bar" id="bar2"></div>
+            <div class="pw-strength-bar" id="bar3"></div>
+          </div>
+        </div>
+
+        <button type="submit" class="ml-btn ml-btn--primary" style="width:100%; margin-top: 4px; padding: 14px;" id="signupSubmit">
+          <i class="ri-user-add-line"></i>
+          Create Account
         </button>
       </form>
-    </main>
-    <%- include('./partials/script') %>
-  </body>
+
+      <div class="auth-footer">
+        Already have an account? <a href="/login<%= locals.redirect ? '?redirect=' + encodeURIComponent(locals.redirect) : '' %>">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Password toggle
+    const pwToggle = document.getElementById('pwToggle');
+    const pwInput = document.getElementById('signupPassword');
+    pwToggle.addEventListener('click', () => {
+      const isText = pwInput.type === 'text';
+      pwInput.type = isText ? 'password' : 'text';
+      pwToggle.innerHTML = isText ? '<i class="ri-eye-off-line"></i>' : '<i class="ri-eye-line"></i>';
+    });
+
+    // Password strength indicator
+    pwInput.addEventListener('input', () => {
+      const v = pwInput.value;
+      let strength = 0;
+      if (v.length >= 6) strength++;
+      if (v.length >= 10 && /[A-Z]/.test(v)) strength++;
+      if (/[^A-Za-z0-9]/.test(v) || (/[0-9]/.test(v) && /[A-Za-z]/.test(v))) strength++;
+      ['bar1','bar2','bar3'].forEach((id, i) => {
+        const el = document.getElementById(id);
+        el.className = 'pw-strength-bar';
+        if (i < strength) el.classList.add(['weak','fair','strong'][strength - 1]);
+      });
+    });
+
+    // Submit loading state
+    document.getElementById('signupForm').addEventListener('submit', function() {
+      const btn = document.getElementById('signupSubmit');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="ri-loader-4-line" style="animation:spin 1s linear infinite"></i> Creating account...';
+    });
+  </script>
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</body>
 </html>
