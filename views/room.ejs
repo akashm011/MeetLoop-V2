@@ -1,124 +1,171 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MeetLoop</title>
-    <script src="/socket.io/socket.io.js"></script>
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-    <link rel="stylesheet" href="style.css" />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.5.0/remixicon.css"
-      integrity="sha512-6p+GTq7fjTHD/sdFPWHaFoALKeWOU9f9MPBoPnvJEWBkGS4PKVVbCpMps6IXnTiXghFbxlgDE8QRHc3MU91lJg=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.5.0/remixicon.min.css"
-      integrity="sha512-T7lIYojLrqj7eBrV1NvUSZplDBi8mFyIEGFGdox8Bic92Col3GVrscbJkL37AJoDmF2iAh81fRpO4XZukI6kbA=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
-      crossorigin="anonymous"
-    />
-    <script
-      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
-      integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
-      crossorigin="anonymous"
-    ></script>
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"
-      integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy"
-      crossorigin="anonymous"
-    ></script>
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-      crossorigin="anonymous"
-    ></script>
-    <script>
-      const ROOMID = "<%=roomId%>";
-    </script>
-  </head>
-  <body>
-    <% if (locals.user) { %>
-    <div class="main">
-      <div class="main_left">
-        <div class="main_videos">
-          <div id="video-grid"></div>
-        </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meeting — MeetLoop</title>
+  <meta name="description" content="MeetLoop live video meeting room." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.5.0/remixicon.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="/globals.css" />
+  <link rel="stylesheet" href="/room.css" />
 
-        <div class="main_controls">
-          <div class="main_controls_block">
-            <div
-              onclick="muteUnmute()"
-              class="main_controls_button main__mute_button"
-            >
-              <i class="ri-mic-line"></i>
-              <span>Mute</span>
-            </div>
-            <div
-              onclick="playStop()"
-              class="main_controls_button main__video_button"
-            >
-              <i class="ri-video-on-line"></i>
-              <span>Stop Video</span>
-            </div>
-          </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script>
+    const ROOMID = "<%= roomId %>";
+    const CURRENT_USER = { id: "<%= user._id %>", name: "<%= user.name %>" };
+    const IS_HOST = <%= isHost %>;
+  </script>
+</head>
+<body class="room-body">
 
-          <div class="main_controls_block">
-            <div class="main_controls_button">
-              <i class="ri-lock-star-fill"></i>
-              <span>Security</span>
-            </div>
-            <div class="main_controls_button">
-              <i class="ri-group-line"></i>
-              <span>Participants</span>
-            </div>
-            <div class="main_controls_button">
-              <i class="ri-chat-4-line"></i>
-              <span>Chat</span>
-            </div>
-          </div>
-
-          <div class="main_controls_block">
-            <div class="main_controls_button">
-              <span onclick="meetingEnd()" class="leave_meeting"
-                >Leave Meeting</span
-              >
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="main_right">
-        <div class="main_header">
-          <h4>Chat</h4>
-        </div>
-
-        <div class="main_chat_window">
-          <ul class="messages">
-            <!--  -->
-          </ul>
-        </div>
-
-        <div class="main_message_container">
-          <input
-            id="chat_message"
-            type="text"
-            placeholder="Type message here..."
-          />
+  <!-- Top Bar -->
+  <header class="room-topbar">
+    <div class="room-topbar__left">
+      <div class="room-logo"><i class="ri-video-chat-line"></i></div>
+      <div>
+        <div class="room-title">MeetLoop</div>
+        <div class="room-id" id="roomIdDisplay" title="Click to copy invite link">
+          <i class="ri-link-m"></i>
+          <span id="roomIdText"><%= roomId.substring(0, 8) %>…</span>
         </div>
       </div>
     </div>
 
-    <script src="script.js"></script>
-    <% } else { %> <%- include('./home') %> <% } %>
-  </body>
+    <div class="room-topbar__center">
+      <div class="room-timer" id="meetingTimer">00:00</div>
+    </div>
+
+    <div class="room-topbar__right">
+      <% if (isHost) { %>
+      <div class="host-badge"><i class="ri-shield-star-line"></i> Host</div>
+      <% } %>
+      <button class="room-topbar-btn" id="copyInviteBtn" title="Copy invite link">
+        <i class="ri-share-line"></i><span>Invite</span>
+      </button>
+      <div class="room-topbar-user">
+        <div class="room-topbar-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+        <span><%= user.name.split(' ')[0] %></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="room-layout" id="roomLayout">
+
+    <!-- Video Area -->
+    <main class="room-main" id="roomMain">
+      <div class="room-videos" id="roomVideos">
+        <div id="video-grid" class="video-grid"></div>
+        <div class="video-pagination" id="videoPagination" style="display:none">
+          <button class="page-btn" id="prevPage" onclick="changePage(-1)"><i class="ri-arrow-left-s-line"></i></button>
+          <span class="page-indicator" id="pageIndicator">1 / 1</span>
+          <button class="page-btn" id="nextPage" onclick="changePage(1)"><i class="ri-arrow-right-s-line"></i></button>
+        </div>
+      </div>
+
+      <!-- Control Bar -->
+      <div class="room-controls" id="roomControls">
+        <div class="room-controls__left">
+          <div class="control-info" id="controlRoomId"><%= roomId.substring(0, 18) %>…</div>
+        </div>
+        <div class="room-controls__center">
+          <button class="ctrl-btn" id="micBtn" onclick="muteUnmute()" title="Mute / Unmute">
+            <i class="ri-mic-line"></i><span>Mute</span>
+          </button>
+          <button class="ctrl-btn" id="videoBtn" onclick="playStop()" title="Stop / Start Video">
+            <i class="ri-video-on-line"></i><span>Stop Video</span>
+          </button>
+          <button class="ctrl-btn" id="participantsBtn" onclick="toggleSidebar('participants')" title="Participants">
+            <i class="ri-group-line"></i><span>Participants</span>
+            <span class="ctrl-badge" id="participantCount">1</span>
+          </button>
+          <button class="ctrl-btn" id="chatBtn" onclick="toggleSidebar('chat')" title="Chat">
+            <i class="ri-chat-3-line"></i><span>Chat</span>
+            <span class="ctrl-badge ctrl-badge--hidden" id="chatUnread">0</span>
+          </button>
+        </div>
+        <div class="room-controls__right">
+          <button class="ctrl-btn ctrl-btn--leave" onclick="leaveMeeting()" id="leaveBtn" title="Leave Meeting">
+            <i class="ri-phone-line" style="transform:rotate(135deg)"></i><span>Leave</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Sidebar -->
+    <aside class="room-sidebar" id="roomSidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" id="tabParticipants" onclick="switchTab('participants')">
+            <i class="ri-group-line"></i> Participants
+          </button>
+          <button class="sidebar-tab" id="tabChat" onclick="switchTab('chat')">
+            <i class="ri-chat-3-line"></i> Chat
+          </button>
+        </div>
+        <button class="sidebar-close" onclick="closeSidebar()"><i class="ri-close-line"></i></button>
+      </div>
+
+      <!-- Participants Panel -->
+      <div class="sidebar-panel" id="panelParticipants">
+        <div class="participants-list" id="participantsList"></div>
+      </div>
+
+      <!-- Chat Panel -->
+      <div class="sidebar-panel" id="panelChat" style="display:none">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-area">
+          <div class="chat-input-wrap">
+            <input type="text" id="chatInput" class="chat-input" placeholder="Type a message…" />
+            <button class="chat-send-btn" id="chatSendBtn" onclick="sendChat()">
+              <i class="ri-send-plane-fill"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Leave Confirmation Modal -->
+  <div class="modal-overlay" id="leaveModal">
+    <div class="modal-box">
+      <div class="modal-icon"><i class="ri-phone-line" style="transform:rotate(135deg);display:inline-block"></i></div>
+      <h2 class="modal-title">Leave meeting?</h2>
+      <p class="modal-sub">Others will still be in the meeting after you leave.</p>
+      <div class="modal-actions">
+        <button class="ml-btn ml-btn--outline" onclick="closeLeaveModal()">Stay</button>
+        <button class="ml-btn ml-btn--danger" onclick="confirmLeave()">Leave Meeting</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kicked Modal -->
+  <div class="modal-overlay" id="kickedModal">
+    <div class="modal-box">
+      <div class="modal-icon" style="background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:var(--red)">
+        <i class="ri-forbid-line"></i>
+      </div>
+      <h2 class="modal-title">Removed from meeting</h2>
+      <p class="modal-sub" id="kickedMsg">You were removed from the meeting by the host.</p>
+      <div class="modal-actions">
+        <button class="ml-btn ml-btn--primary" onclick="forceLeave()">Go to Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Join Toast Container -->
+  <div id="joinToastContainer" class="join-toast-container"></div>
+
+  <!-- Copy Toast -->
+  <div class="copy-toast" id="copyToast">
+    <i class="ri-checkbox-circle-line"></i>
+    <span id="copyToastMsg">Link copied!</span>
+  </div>
+
+  <script src="/room.js"></script>
+</body>
 </html>

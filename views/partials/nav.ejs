@@ -1,43 +1,50 @@
-<nav
-  class="navbar navbar-expand-lg bg-body-tertiary bg-dark"
-  data-bs-theme="dark"
->
-  <div class="container-fluid">
-    <a class="navbar-brand" href="#">MeetLoop</a>
-    <button
-      class="navbar-toggler"
-      type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#navbarNavDropdown"
-      aria-controls="navbarNavDropdown"
-      aria-expanded="false"
-      aria-label="Toggle navigation"
-    >
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNavDropdown">
-      <ul class="navbar-nav">
-        <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="#">Home</a>
-        </li>
-
-        <% if (locals.user) { %>
-        <li class="nav-item dropdown">
-          <a
-            class="nav-link dropdown-toggle"
-            href="#"
-            role="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            <%= locals.user.name %>
-          </a>
-          <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="/logout">Logout</a></li>
-          </ul>
-        </li>
-        <% } %>
-      </ul>
+<nav class="ml-nav">
+  <div class="ml-nav__brand">
+    <div class="ml-nav__logo">
+      <i class="ri-video-chat-line"></i>
     </div>
+    <a href="/home" class="ml-nav__title">MeetLoop</a>
+  </div>
+
+  <div class="ml-nav__right">
+    <% if (locals.user) { %>
+    <a href="/home" class="ml-nav__link">
+      <i class="ri-home-4-line"></i> Dashboard
+    </a>
+    <div class="ml-nav__avatar-wrap">
+      <div class="ml-nav__avatar" id="navAvatarBtn">
+        <%= locals.user.name.charAt(0).toUpperCase() %>
+      </div>
+      <div class="ml-nav__dropdown" id="navDropdown">
+        <div class="ml-nav__dropdown-header">
+          <div class="ml-nav__dropdown-avatar"><%= locals.user.name.charAt(0).toUpperCase() %></div>
+          <div>
+            <div class="ml-nav__dropdown-name"><%= locals.user.name %></div>
+            <div class="ml-nav__dropdown-email"><%= locals.user.email %></div>
+          </div>
+        </div>
+        <div class="ml-nav__dropdown-divider"></div>
+        <a href="/logout" class="ml-nav__dropdown-item">
+          <i class="ri-logout-box-r-line"></i> Sign Out
+        </a>
+      </div>
+    </div>
+    <% } else { %>
+    <a href="/login" class="ml-nav__link">Sign In</a>
+    <a href="/signup" class="ml-btn ml-btn--primary ml-btn--sm">Get Started</a>
+    <% } %>
   </div>
 </nav>
+
+<script>
+  // Avatar dropdown toggle
+  const navAvatarBtn = document.getElementById('navAvatarBtn');
+  const navDropdown = document.getElementById('navDropdown');
+  if (navAvatarBtn) {
+    navAvatarBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      navDropdown.classList.toggle('active');
+    });
+    document.addEventListener('click', () => navDropdown && navDropdown.classList.remove('active'));
+  }
+</script>
